@@ -10,6 +10,7 @@
 <style>
 :root{--bg1:#0b0919;--bg2:#171132;--ink:#efeaff;--mute:#a79fcb;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--acc:#a98bff;--acc2:#6f7bff;--rose:#ff8fbd}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(700px 500px at 20% 8%,rgba(106,84,220,.38),transparent 60%),radial-gradient(600px 500px at 95% 95%,rgba(255,143,189,.14),transparent 60%),linear-gradient(160deg,var(--bg2),var(--bg1));color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
 .app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -56,6 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #prog{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 #barra{height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--rose));transition:width .3s}
 #estado{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+#diagBox{text-align:left;color:var(--mute);font-size:13px}
+#diag{white-space:pre-wrap;margin:6px 0 0;font:12px/1.5 ui-monospace,monospace;max-height:150px;overflow:auto}
 @media (min-aspect-ratio:1/1){.app{flex-direction:row}.stage{flex:0 0 40%;margin:10px 0 10px 10px}.chat{margin:10px}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
@@ -82,10 +85,27 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div id="opts"><button data-m="rapida"><b>Rápida</b><small>~1 GB · responde antes</small></button><button data-m="lista"><b>Más inteligente</b><small>~2 GB · piensa mejor, un poco más lenta</small></button></div>
       <div id="prog" hidden><div id="barra"></div></div>
       <small id="estado"></small>
+      <details id="diagBox"><summary>Diagnóstico</summary><pre id="diag"></pre></details>
     </div>
   </section>
 </div>
-<script type="module">
+<script>
+(function () {
+  const L = [];
+  window.__diag = (t, ok) => { L.push((ok === false ? "✗ " : ok ? "✓ " : "• ") + t); const p = document.getElementById("diag"); if (p) p.textContent = L.join("\n"); if (ok === false) { const d = document.getElementById("diagBox"); if (d) d.open = true; } };
+  addEventListener("error", e => __diag("Error: " + (e.message || "desconocido") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""), false));
+  addEventListener("unhandledrejection", e => __diag("Error: " + ((e.reason && e.reason.message) || e.reason), false));
+  const ARCH = ["index.html", "cerebro.js", "cuerpo.js", "emociones.js", "worker.js", "manifest.webmanifest", "lib/three.module.js", "lib/web-llm.js", "lib/jsm/loaders/FBXLoader.js", "lib/jsm/libs/fflate.module.js", "lib/jsm/curves/NURBSCurve.js", "lib/jsm/curves/NURBSUtils.js", "modelo/yuri.fbx", "modelo/tex/face.png"];
+  addEventListener("DOMContentLoaded", async () => {
+    __diag("Dirección segura (https): " + (isSecureContext ? "sí" : "NO, abre la página con https"), isSecureContext);
+    __diag("WebGPU en este navegador: " + (navigator.gpu ? "sí" : "NO (usa Chrome actualizado, Android 12+)"), !!navigator.gpu);
+    if (navigator.gpu) { try { const a = await navigator.gpu.requestAdapter(); __diag("Gráficos para la IA (WebGPU): " + (a ? "disponibles" : "tu celular o Chrome NO los activan"), !!a); } catch (e) { __diag("WebGPU falló: " + e.message, false); } }
+    const faltan = []; for (const f of ARCH) { try { const r = await fetch(f, { method: "HEAD", cache: "no-store" }); if (!r.ok) faltan.push(f); } catch { faltan.push(f); } }
+    __diag(faltan.length ? "FALTAN archivos en GitHub: " + faltan.join(", ") : "Archivos de la app completos (" + ARCH.length + ")", !faltan.length);
+  });
+})();
+</script>
+<script type="module" onerror="__diag('No se pudo cargar un archivo del programa. Revisa que se hayan subido todas las carpetas a GitHub.', false)">
 import * as THREE from "three";
 import { FBXLoader } from "./lib/jsm/loaders/FBXLoader.js";
 import { Cuerpo } from "./cuerpo.js";
@@ -269,19 +289,23 @@ function saludar() {
   if (h >= 5 && cuerpo) cuerpo.saludo(); decir(t, e);
 }
 async function despertar(clave) {
-  localStorage.setItem("yuri-modelo", clave);
+  localStorage.setItem("yuri-modelo", clave); let avanzo = false;
+  __diag("Elegiste: " + MODELOS[clave]);
+  try { const r = await fetch(`https://huggingface.co/mlc-ai/${MODELOS[clave]}/resolve/main/mlc-chat-config.json`, { cache: "no-store" }); __diag("Servidor del cerebro (huggingface.co): " + (r.ok ? "accesible" : "respondió " + r.status), r.ok); }
+  catch { __diag("No pude llegar a huggingface.co (¿sin internet, VPN o bloqueo?)", false); }
+  setTimeout(() => { if (!avanzo) __diag("Sigue sin avanzar. Revisa estas líneas y mándame una captura.", false); }, 30000);
   $("#opts").hidden = true; $("#prog").hidden = false; $("#introTxt").textContent = "Despertando a Yuri... la primera vez tarda varios minutos."; emocion("pensativa", 600000);
   try {
-    motor = await CreateWebWorkerMLCEngine(new Worker("./worker.js", { type: "module" }), MODELOS[clave], { initProgressCallback: p => { $("#barra").style.width = Math.round(p.progress * 100) + "%"; $("#estado").textContent = p.text; } });
+    motor = await CreateWebWorkerMLCEngine(new Worker("./worker.js", { type: "module" }), MODELOS[clave], { initProgressCallback: p => { avanzo = true; $("#barra").style.width = Math.round(p.progress * 100) + "%"; $("#estado").textContent = p.text; } });
     navigator.storage?.persist?.(); $("#intro").hidden = true; saludar();
   } catch (e) {
-    console.error(e); $("#estado").textContent = "No pude cargar el cerebro: " + (e.message || e); $("#introTxt").textContent = "Algo falló. Revisa tu conexión y que tu celular tenga espacio libre."; $("#opts").hidden = false; $("#prog").hidden = true; emocion("triste", 8000);
+    console.error(e); __diag("No pude cargar el cerebro: " + (e.message || e), false); $("#estado").textContent = "No pude cargar el cerebro: " + (e.message || e); $("#introTxt").textContent = "Algo falló. Revisa tu conexión y que tu celular tenga espacio libre."; $("#opts").hidden = false; $("#prog").hidden = true; emocion("triste", 8000);
   }
 }
 document.querySelectorAll("#opts button").forEach(b => b.onclick = () => despertar(b.dataset.m));
 (async () => {
   for (const m of hist.slice(-6)) { if (m.role === "user") burbuja("tu", m.content); else { try { burbuja("yuri", JSON.parse(m.content).decir); } catch {} } }
-  if (!navigator.gpu) { $("#opts").hidden = true; $("#introTxt").textContent = "Tu navegador no tiene WebGPU, que Yuri necesita para pensar en tu celular. Abre esta página con Chrome actualizado (Android 12 o superior)."; return; }
+  if (!navigator.gpu) { __diag("Sin WebGPU: Yuri no puede pensar en este navegador.", false); $("#opts").hidden = true; $("#introTxt").textContent = "Tu navegador no tiene WebGPU, que Yuri necesita para pensar en tu celular. Abre esta página con Chrome actualizado (Android 12 o superior)."; return; }
   for (const k of [localStorage.getItem("yuri-modelo"), "lista", "rapida"]) { if (k && MODELOS[k] && await hasModelInCache(MODELOS[k]).catch(() => false)) return despertar(k); }
 })();
 
