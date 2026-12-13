@@ -1,0 +1,30 @@
+YURI PARA CELULAR ANDROID (IA 100% en el telefono)
+
+QUE NECESITAS
+- Un celular Android 12 o superior con Chrome actualizado (se probo el diseno para gama alta, 12 GB de RAM o mas).
+- Wi-Fi la primera vez: se descarga el cerebro de Yuri (~1 GB la version Rapida, ~2 GB la Mas inteligente). Despues funciona sin internet.
+- Una cuenta gratis de GitHub, para tener una direccion https. Es necesario: Chrome solo activa la IA del telefono (WebGPU) en paginas con https.
+
+PASO A PASO (hazlo desde tu PC)
+1) Entra a github.com y crea una cuenta gratis.
+2) Arriba a la derecha: "+" > "New repository". Nombre: yuri. Dejalo en "Public". Pulsa "Create repository".
+3) En la pantalla siguiente pulsa el enlace "uploading an existing file".
+4) Extrae este zip y arrastra TODO lo que hay DENTRO de la carpeta yuri-movil (index.html, la carpeta lib, la carpeta modelo, etc.) a la ventana de GitHub. Espera a que termine de subir.
+5) Abajo pulsa "Commit changes".
+6) Arriba: "Settings" > en el menu de la izquierda "Pages". En "Branch" elige "main" y pulsa "Save".
+7) Espera 1 o 2 minutos y recarga esa pagina: arriba aparece tu direccion, parecida a https://TU-USUARIO.github.io/yuri/
+
+EN EL CELULAR
+8) Abre esa direccion en Chrome (no en Brave: en Android no suele activar WebGPU).
+9) Elige el cerebro: Rapida o Mas inteligente. Deja la pantalla encendida hasta que termine la descarga.
+10) Menu de Chrome (tres puntos) > "Instalar aplicacion" o "Agregar a la pantalla de inicio". Ya tienes el icono de Yuri.
+
+QUE PUEDE HACER
+- Hablar contigo (con voz si activas "Voz: si", y puedes dictarle con el microfono).
+- Abrir Spotify, Discord, Roblox, Steam, Brave, YouTube, WhatsApp... (aparece un boton que debes tocar: Android no deja abrir apps sin que toques).
+- Buscar, abrir paginas, preparar llamadas y SMS, ver lugares en el mapa, temporizadores y notas.
+- No puede cambiar ajustes del telefono ni manejar otras apps: Android no lo permite desde una pagina web.
+
+IMPORTANTE
+- Tu pagina quedara publica para quien tenga el enlace. El modelo 3D es de Moyonote (credito obligatorio; sin NSFW, sin fetish, sin odio). Revisa en la pagina original del modelo que permita compartirlo. No difundas el enlace.
+- Si el telefono se pone caliente o va lento mientras Yuri piensa, usa la version Rapida.

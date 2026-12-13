@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Yuri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#171132">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg1:#0b0919;--bg2:#171132;--ink:#efeaff;--mute:#a79fcb;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--acc:#a98bff;--acc2:#6f7bff;--rose:#ff8fbd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(700px 500px at 20% 8%,rgba(106,84,220,.38),transparent 60%),radial-gradient(600px 500px at 95% 95%,rgba(255,143,189,.14),transparent 60%),linear-gradient(160deg,var(--bg2),var(--bg1));color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+.app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.stage{position:relative;flex:0 0 44%;min-height:150px;margin:10px 10px 0;border-radius:26px;background:linear-gradient(180deg,rgba(169,139,255,.17),rgba(255,143,189,.05));border:1px solid var(--line);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+.tag,.pill{display:flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:rgba(10,8,25,.55);backdrop-filter:blur(10px);border:1px solid var(--line);font-weight:600;font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7dffb2;box-shadow:0 0 10px #7dffb2}
+button{font:inherit;color:inherit;cursor:pointer}
+.pill{min-height:34px}
+#carga{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px;background:rgba(11,9,25,.6);transition:opacity .4s}
+#carga.fuera{opacity:0;pointer-events:none}
+.emo{position:absolute;left:10px;right:10px;bottom:10px;border-radius:16px;background:rgba(10,8,25,.55);backdrop-filter:blur(10px);border:1px solid var(--line);padding:6px 12px}
+.emo summary{color:var(--mute);font-size:13px;list-style:none;cursor:pointer}
+.emo summary::-webkit-details-marker{display:none}
+#chips,#sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#chips{margin-top:8px;padding-bottom:2px}
+.chip,#sug button{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:999px;padding:6px 14px;font-size:14px}
+.chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff}
+.chat{position:relative;flex:1;min-height:0;margin:10px;border-radius:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;overflow:hidden}
+#log{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.m{max-width:86%;padding:9px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.yuri{align-self:flex-start;background:rgba(255,255,255,.1);border-bottom-left-radius:6px}
+.m.tu{align-self:flex-end;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border-bottom-right-radius:6px}
+.m.sis{align-self:center;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:3px 12px;text-align:center}
+.m.pensando{opacity:.55}
+.acc{align-self:flex-start;border:1px solid var(--acc);background:rgba(169,139,255,.18);border-radius:999px;padding:9px 18px;font-weight:600}
+#sug{padding:4px 14px 0}
+.bar{display:flex;gap:8px;padding:10px 12px 12px;align-items:center}
+#msg{flex:1;min-width:0;font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:12px 16px;outline:none}
+#msg:focus{border-color:var(--acc)}
+#msg::placeholder{color:var(--mute)}
+.ib{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.1);font-size:18px}
+#go{background:linear-gradient(135deg,var(--acc2),var(--rose));color:#fff}
+.ib:disabled{opacity:.45}
+#intro{position:absolute;inset:0;z-index:5;background:rgba(14,11,32,.94);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;text-align:center}
+#intro b.t{font-size:20px}
+#intro p{margin:0;color:var(--mute)}
+#opts{display:grid;gap:10px}
+#opts button{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:18px;padding:12px;text-align:left}
+#opts button small{display:block;color:var(--mute)}
+#opts button:active{border-color:var(--acc)}
+#prog{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#barra{height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--rose));transition:width .3s}
+#estado{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+@media (min-aspect-ratio:1/1){.app{flex-direction:row}.stage{flex:0 0 40%;margin:10px 0 10px 10px}.chat{margin:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <section class="stage">
+    <canvas id="c"></canvas>
+    <div class="top"><div class="tag"><span class="dot"></span>Yuri</div><button class="pill" id="vozb">Voz: no</button></div>
+    <div id="carga"><span id="cargaTxt">Despertando a Yuri...</span></div>
+    <details class="emo"><summary>Probar emociones</summary><div id="chips"></div></details>
+  </section>
+  <section class="chat">
+    <div id="log"></div>
+    <div id="sug"></div>
+    <div class="bar">
+      <button class="ib" id="mic" aria-label="Hablar" hidden>&#127908;</button>
+      <input id="msg" placeholder="Escríbele a Yuri..." autocomplete="off" enterkeyhint="send" aria-label="Mensaje">
+      <button class="ib" id="go" aria-label="Enviar">&#10148;</button>
+    </div>
+    <div id="intro">
+      <b class="t">Yuri vive en tu celular</b>
+      <p id="introTxt">Para pensar sin internet necesita descargar su cerebro una sola vez. Usa Wi-Fi.</p>
+      <div id="opts"><button data-m="rapida"><b>Rápida</b><small>~1 GB · responde antes</small></button><button data-m="lista"><b>Más inteligente</b><small>~2 GB · piensa mejor, un poco más lenta</small></button></div>
+      <div id="prog" hidden><div id="barra"></div></div>
+      <small id="estado"></small>
+    </div>
+  </section>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { FBXLoader } from "./lib/jsm/loaders/FBXLoader.js";
+import { Cuerpo } from "./cuerpo.js";
+import { EMO, VISEMAS, CIERRAN, OCULTOS, TRANSPARENTES, REGLAS, TOQUES } from "./emociones.js";
+import { SCHEMA, PERSONA, GUIA, parcial, accion, fmt } from "./cerebro.js";
+import { CreateWebWorkerMLCEngine, hasModelInCache } from "./lib/web-llm.js";
+const $ = s => document.querySelector(s);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+/* ---------- escena 3D ---------- */
+const canvas = $("#c"), stage = $(".stage"); let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
+catch (e) { $("#cargaTxt").textContent = "Tu navegador no pudo iniciar gráficos 3D. Puedes seguir hablando con Yuri."; }
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 50, 20000);
+function ajustar() {
+  if (!renderer) return; const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height;
+  const t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(600 / t, 480 / cam.aspect / t);
+  cam.position.set(0, 1600, d); cam.lookAt(0, 1600, 0); cam.updateProjectionMatrix();
+}
+new ResizeObserver(ajustar).observe(stage); ajustar();
+
+let mesh = null, raiz = null, cuerpo = null, ojosFacial = null, idx = {}, actual = {};
+const texCache = {}, texLoader = new THREE.TextureLoader();
+const tex = n => texCache[n] ??= (() => { const t = texLoader.load(`modelo/tex/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
+function prepararMateriales() {
+  mesh.material = mesh.material.map(v => {
+    const regla = REGLAS.find(([re]) => re.test(v.name)), trans = TRANSPARENTES.test(v.name);
+    const m = new THREE.MeshBasicMaterial({ map: regla && regla[1] ? tex(regla[1]) : null, side: trans ? THREE.FrontSide : THREE.DoubleSide });
+    m.name = v.name;
+    if (trans) { m.transparent = true; m.alphaTest = 0.01; m.depthWrite = false; if (/eyebrow/.test(v.name)) m.depthTest = false; } else m.alphaTest = 0.5;
+    if (OCULTOS.test(v.name) || /^eye facial/.test(v.name)) m.visible = false;
+    if (/^eye facial/.test(v.name)) ojosFacial = m;
+    return m;
+  });
+}
+function podarMorphs() {
+  const quedan = new Set(["Blink", ...VISEMAS, ...Object.values(EMO).flatMap(o => Object.keys(o))]), d = mesh.morphTargetDictionary, g = mesh.geometry;
+  const nombres = [...quedan].filter(n => n in d);
+  for (const tipo of ["position", "normal"]) if (g.morphAttributes[tipo]) g.morphAttributes[tipo] = nombres.map(n => g.morphAttributes[tipo][d[n]]);
+  mesh.updateMorphTargets(); idx = {}; actual = {};
+  nombres.forEach(n => { idx[n] = mesh.morphTargetDictionary[n]; actual[n] = 0; });
+}
+function mirandoAdelante() {
+  const p = mesh.geometry.attributes.position, ia = mesh.geometry.index, mi = mesh.material.findIndex(m => m.name.startsWith("face mouth"));
+  const v = new THREE.Vector3(), c = new THREE.Vector3(); let k = 0;
+  for (const g of mesh.geometry.groups) if (g.materialIndex === mi) for (let i = g.start; i < g.start + g.count; i += 3) { v.fromBufferAttribute(p, ia ? ia.getX(i) : i).applyMatrix4(mesh.matrixWorld); c.add(v); k++; }
+  c.divideScalar(k || 1); let cabeza = null; raiz.traverse(o => { if (o.name === "Head") cabeza = o; });
+  return !cabeza || c.z > cabeza.getWorldPosition(new THREE.Vector3()).z;
+}
+if (renderer) {
+  const mgr = new THREE.LoadingManager();
+  mgr.setURLModifier(u => /\.fbx$/i.test(u) ? u : "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+  new FBXLoader(mgr).load("modelo/yuri.fbx", obj => {
+    try {
+      obj.traverse(o => { if (o.isSkinnedMesh && !mesh) mesh = o; if (/^Plane/.test(o.name)) o.visible = false; });
+      raiz = new THREE.Group(); raiz.add(obj); scene.add(raiz);
+      mesh.frustumCulled = false; prepararMateriales(); podarMorphs(); raiz.updateMatrixWorld(true);
+      if (!mirandoAdelante()) obj.rotation.y = Math.PI;
+      cuerpo = new Cuerpo(obj); $("#carga").classList.add("fuera"); emocion("feliz", 4000);
+    } catch (e) { console.error(e); $("#cargaTxt").textContent = "No pude preparar el modelo 3D: " + e.message; }
+  }, undefined, e => { console.error(e); $("#cargaTxt").textContent = "No pude cargar el modelo 3D."; });
+}
+
+/* ---------- emociones y animación ---------- */
+let emo = "neutral", hablando = false, ratonX = 0, ratonY = 0, tBlink = 2, blink = 0, volver = 0, ocupado = false, acum = 0;
+function emocion(n, vuelta = 14000) {
+  if (!EMO[n]) n = "neutral"; emo = n;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.e === n));
+  clearTimeout(volver); if (n !== "neutral") volver = setTimeout(() => emocion("neutral"), vuelta);
+}
+stage.addEventListener("pointermove", e => { const r = stage.getBoundingClientRect(); ratonX = (e.clientX - r.left) / r.width - .5; ratonY = (e.clientY - r.top) / r.height - .5; });
+const reloj = new THREE.Clock();
+function bucle() {
+  requestAnimationFrame(bucle);
+  let dt = Math.min(reloj.getDelta(), .1); const t = reloj.elapsedTime;
+  if (ocupado) { acum += dt; if (acum < 1 / 30) return; dt = acum; acum = 0; }   // ahorra GPU mientras la IA piensa
+  if (raiz) {
+    raiz.rotation.y += ((ratonX * .15 + Math.sin(t * .5) * .04) - raiz.rotation.y) * Math.min(1, dt * 3);
+    raiz.rotation.z = Math.sin(t * .45) * .012;
+    raiz.position.y = Math.sin(t * 1.3) * 4 + (cuerpo ? cuerpo.dy : 0); raiz.position.z = cuerpo ? cuerpo.dz : 0;
+  }
+  if (cuerpo) cuerpo.update(dt, t, emo, hablando, ratonX, ratonY);
+  if (mesh) {
+    tBlink -= dt; if (tBlink < 0) { blink = 1; tBlink = 2.5 + Math.random() * 4; }
+    blink = Math.max(0, blink - dt * 7);
+    const o = { ...EMO[emo] }, cerrados = Math.max(0, ...CIERRAN.map(n => o[n] || 0));
+    o.Blink = Math.sin(Math.min(1, blink) * Math.PI) * (1 - cerrados);
+    if (hablando) { const s = t * 11; o.Ah = (o.Ah || 0) + Math.max(0, Math.sin(s)) * .5; o.Oh = Math.max(0, Math.sin(s * .7 + 1)) * .3; o.U = Math.max(0, Math.sin(s * .45 + 2)) * .2; }
+    for (const n in idx) { actual[n] += ((o[n] || 0) - actual[n]) * Math.min(1, dt * (n === "Blink" ? 30 : 9)); mesh.morphTargetInfluences[idx[n]] = actual[n]; }
+    if (ojosFacial) ojosFacial.visible = (actual.Heart || 0) + (actual["Star Eye"] || 0) > .15;
+  }
+  if (renderer) renderer.render(scene, cam);
+}
+bucle();
+
+/* ---------- voz, chat y acciones ---------- */
+const log = $("#log"); let hist = []; try { hist = JSON.parse(localStorage.getItem("yuri-hist") || "[]"); } catch {}
+let motor = null, ultima = Date.now(), avisoLargo = false, escribiendo = 0, ac = null, voz = localStorage.getItem("yuri-voz") === "1";
+addEventListener("pointerdown", () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); }, { once: true });
+const burbuja = (clase, txt) => { const d = document.createElement("div"); d.className = "m " + clase; d.textContent = txt; log.append(d); log.scrollTop = log.scrollHeight; return d; };
+const pantalla = () => { log.scrollTop = log.scrollHeight; };
+function hablarVoz(txt, fin) {
+  if (!voz || !("speechSynthesis" in window)) return fin && fin();
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "es-ES"; u.pitch = 1.15; u.rate = .95;
+  const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+  u.onstart = () => { hablando = true; }; u.onend = u.onerror = () => { hablando = false; fin && fin(); };
+  speechSynthesis.speak(u);
+}
+function decir(txt, e, fin) {
+  const b = burbuja("yuri", ""); emocion(e); const id = ++escribiendo;
+  if (voz) { b.textContent = txt; return hablarVoz(txt, fin); }
+  hablando = true; let i = 0;
+  const paso = () => { if (id !== escribiendo) return; i += 2; b.textContent = txt.slice(0, i); pantalla(); if (i < txt.length) setTimeout(paso, 24); else { hablando = false; fin && fin(); } };
+  paso();
+}
+function lanzar(url) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); }
+function pitido() { if (!ac) return; ac.resume(); [0, .35, .7].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .2); }); }
+function temporizador(seg) {
+  setTimeout(() => { navigator.vibrate?.([300, 150, 300, 150, 600]); pitido(); decir(`¡Tu temporizador de ${fmt(seg)} terminó!`, "sorprendida"); }, seg * 1000);
+  burbuja("sis", `Temporizador de ${fmt(seg)} en marcha. Deja esta pantalla abierta.`);
+}
+function notas() { try { return JSON.parse(localStorage.getItem("yuri-notas") || "[]"); } catch { return []; } }
+function mostrarAcciones(lista) {
+  for (const a of lista || []) {
+    const r = accion(a.herramienta, a.arg);
+    if (r.boton) { const b = document.createElement("button"); b.className = "acc"; b.textContent = r.boton; b.onclick = () => lanzar(r.url); log.append(b); }
+    else if (r.temporizador) temporizador(r.temporizador);
+    else if (r.nota) { localStorage.setItem("yuri-notas", JSON.stringify([...notas(), r.nota])); burbuja("sis", "Nota guardada."); }
+    else burbuja("sis", r.texto);
+  }
+  pantalla();
+}
+async function pensar(txt, b) {
+  hist.push({ role: "user", content: txt });
+  const sistema = PERSONA + `\nFecha y hora: ${new Date().toLocaleString("es")}\n` + GUIA;
+  const flujo = await motor.chat.completions.create({ messages: [{ role: "system", content: sistema }, ...hist.slice(-10)], stream: true, temperature: .7, max_tokens: 320, response_format: { type: "json_object", schema: JSON.stringify(SCHEMA) } });
+  let acc = "", fijada = false;
+  for await (const c of flujo) {
+    acc += c.choices[0]?.delta?.content || ""; const p = parcial(acc);
+    if (p.emocion && !fijada) { fijada = true; emocion(p.emocion, 90000); }
+    if (p.decir) { b.className = "m yuri"; b.textContent = p.decir; hablando = true; pantalla(); }
+  }
+  hablando = false; let d; try { d = JSON.parse(acc); } catch { const p = parcial(acc); d = { decir: p.decir || acc, emocion: p.emocion || "neutral", acciones: [] }; }
+  hist.push({ role: "assistant", content: acc }); hist = hist.slice(-40); try { localStorage.setItem("yuri-hist", JSON.stringify(hist)); } catch {}
+  return d;
+}
+function actividad() { ultima = Date.now(); avisoLargo = false; }
+async function enviar(txt) {
+  txt = txt.trim(); if (!txt || ocupado || !motor) return;
+  const hola = /^\s*(hola|buenas|buenos|hey|ola)\b/i.test(txt);
+  ocupado = true; $("#go").disabled = true; actividad(); $("#msg").value = ""; speechSynthesis?.cancel();
+  burbuja("tu", txt); emocion("pensativa", 90000); const b = burbuja("yuri pensando", "...");
+  try {
+    const d = await pensar(txt, b); emocion(d.emocion, 14000); if (hola && cuerpo) cuerpo.saludo();
+    if (b.classList.contains("pensando")) { b.className = "m yuri"; b.textContent = d.decir || "..."; }
+    if (voz) hablarVoz(d.decir); mostrarAcciones(d.acciones);
+  } catch (e) { b.remove(); burbuja("sis", "Algo falló: " + (e.message || e)); emocion("nerviosa"); }
+  ocupado = false; $("#go").disabled = false;
+}
+$("#go").onclick = () => enviar($("#msg").value);
+$("#msg").addEventListener("keydown", e => { if (e.key === "Enter") enviar(e.target.value); else actividad(); });
+for (const s of ["¿Qué libro me recomiendas?", "Pon un temporizador de 5 minutos", "Abre Spotify", "Mis notas"]) {
+  const b = document.createElement("button"); b.textContent = s;
+  b.onclick = () => { if (s !== "Mis notas") return enviar(s); const n = notas(); decir(n.length ? "Estas son tus notas:\n- " + n.join("\n- ") : "Aún no tienes notas... pídeme que anote algo.", "feliz"); };
+  $("#sug").append(b);
+}
+for (const n of Object.keys(EMO)) { const b = document.createElement("button"); b.className = "chip"; b.dataset.e = n; b.textContent = n; b.onclick = () => emocion(n, 8000); $("#chips").append(b); }
+{ const b = document.createElement("button"); b.className = "chip"; b.textContent = "saludar"; b.onclick = () => cuerpo && cuerpo.saludo(); $("#chips").append(b); }
+canvas.addEventListener("click", () => { if (ocupado) return; actividad(); const [t, e] = TOQUES[Math.floor(Math.random() * TOQUES.length)]; decir(t, e); });
+const vozb = $("#vozb"); const pintaVoz = () => { vozb.textContent = "Voz: " + (voz ? "sí" : "no"); };
+vozb.onclick = () => { voz = !voz; localStorage.setItem("yuri-voz", voz ? "1" : "0"); pintaVoz(); if (!voz) speechSynthesis?.cancel(); }; pintaVoz();
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) { const mic = $("#mic"); mic.hidden = false; mic.onclick = () => { const r = new SR(); r.lang = "es-ES"; r.onresult = e => enviar(e.results[0][0].transcript); r.onerror = () => burbuja("sis", "No pude escucharte. Revisa el permiso del micrófono."); r.start(); }; }
+
+/* ---------- despertar a Yuri (IA local) ---------- */
+const MODELOS = { rapida: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", lista: "Qwen2.5-3B-Instruct-q4f16_1-MLC" };
+function saludar() {
+  const h = new Date().getHours();
+  const [t, e] = h < 5 ? ["Es muy tarde... ¿no deberías descansar? Y-yo me quedo contigo un rato, si quieres.", "nerviosa"] : h < 12 ? ["Buenos días... espero que hayas dormido bien.", "feliz"] : h < 19 ? ["Buenas tardes... me alegra verte.", "feliz"] : ["Buenas noches... es un buen momento para leer, ¿no crees?", "timida"];
+  if (h >= 5 && cuerpo) cuerpo.saludo(); decir(t, e);
+}
+async function despertar(clave) {
+  localStorage.setItem("yuri-modelo", clave);
+  $("#opts").hidden = true; $("#prog").hidden = false; $("#introTxt").textContent = "Despertando a Yuri... la primera vez tarda varios minutos."; emocion("pensativa", 600000);
+  try {
+    motor = await CreateWebWorkerMLCEngine(new Worker("./worker.js", { type: "module" }), MODELOS[clave], { initProgressCallback: p => { $("#barra").style.width = Math.round(p.progress * 100) + "%"; $("#estado").textContent = p.text; } });
+    navigator.storage?.persist?.(); $("#intro").hidden = true; saludar();
+  } catch (e) {
+    console.error(e); $("#estado").textContent = "No pude cargar el cerebro: " + (e.message || e); $("#introTxt").textContent = "Algo falló. Revisa tu conexión y que tu celular tenga espacio libre."; $("#opts").hidden = false; $("#prog").hidden = true; emocion("triste", 8000);
+  }
+}
+document.querySelectorAll("#opts button").forEach(b => b.onclick = () => despertar(b.dataset.m));
+(async () => {
+  for (const m of hist.slice(-6)) { if (m.role === "user") burbuja("tu", m.content); else { try { burbuja("yuri", JSON.parse(m.content).decir); } catch {} } }
+  if (!navigator.gpu) { $("#opts").hidden = true; $("#introTxt").textContent = "Tu navegador no tiene WebGPU, que Yuri necesita para pensar en tu celular. Abre esta página con Chrome actualizado (Android 12 o superior)."; return; }
+  for (const k of [localStorage.getItem("yuri-modelo"), "lista", "rapida"]) { if (k && MODELOS[k] && await hasModelInCache(MODELOS[k]).catch(() => false)) return despertar(k); }
+})();
+
+/* ---------- reacciones a situaciones ---------- */
+setInterval(() => {
+  const s = (Date.now() - ultima) / 1000; if (ocupado || hablando || !motor) return;
+  if (s > 40 && emo === "neutral") emocion("pensativa", 20000);
+  if (s > 180 && !avisoLargo) { avisoLargo = true; decir("...¿Sigues ahí, verdad? Puedo esperar. Siempre puedo esperarte.", "obsesionada"); }
+}, 5000);
+</script>
+</body>
+</html>
